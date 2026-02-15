@@ -1,0 +1,2525 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlY-MESiT — Мессенджер</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #2A2F3A 0%, #1E2128 100%);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+        }
+        #app {
+            width: 1300px;
+            max-width: 95vw;
+            height: 90vh;
+            background-color: #1e1f24;
+            border-radius: 28px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+            display: flex;
+            overflow: hidden;
+            position: relative;
+        }
+        .sidebar {
+            width: 320px;
+            background-color: #17212b;
+            border-right: 1px solid #10161e;
+            display: flex;
+            flex-direction: column;
+            color: #e5e9f0;
+        }
+        .sidebar-header {
+            padding: 16px 20px;
+            background-color: #1e2a36;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #10161e;
+        }
+        .current-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+        }
+        .avatar {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(145deg, #2b5278, #1f3a54);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 18px;
+            color: white;
+            border: 2px solid #3e6a97;
+            overflow: hidden;
+        }
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .avatar .default-avatar {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(145deg, #2b5278, #1f3a54);
+            color: white;
+            font-weight: 700;
+            font-size: 18px;
+        }
+        .user-name {
+            font-size: 16px;
+            font-weight: 600;
+        }
+        .user-id {
+            font-size: 12px;
+            color: #7f8c9b;
+        }
+        .header-actions {
+            display: flex;
+            gap: 5px;
+        }
+        .icon-btn {
+            background: none;
+            border: none;
+            color: #8e9fad;
+            font-size: 22px;
+            cursor: pointer;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .icon-btn:hover {
+            background-color: #2b3947;
+            color: #d4e1f0;
+        }
+        .tabs {
+            display: flex;
+            padding: 8px 12px;
+            gap: 6px;
+            background-color: #0f1820;
+        }
+        .tab {
+            flex: 1;
+            padding: 8px 0;
+            text-align: center;
+            font-size: 14px;
+            border-radius: 30px;
+            background-color: transparent;
+            color: #92a1b1;
+            cursor: pointer;
+            border: none;
+            position: relative;
+        }
+        .tab.active {
+            background-color: #2b3e54;
+            color: white;
+        }
+        .unread-badge {
+            position: absolute;
+            top: -5px;
+            right: 10px;
+            background-color: #ff3b30;
+            color: white;
+            font-size: 11px;
+            font-weight: bold;
+            min-width: 18px;
+            height: 18px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 5px;
+        }
+        .search-panel {
+            padding: 12px 16px;
+            background-color: #17212b;
+        }
+        .search-box {
+            display: flex;
+            background-color: #242f3d;
+            border-radius: 24px;
+            padding: 4px 4px 4px 16px;
+            align-items: center;
+            border: 1px solid #1e2b39;
+        }
+        .search-box input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 10px 0;
+            color: #ecf2fa;
+            font-size: 14px;
+            outline: none;
+        }
+        .search-box input::placeholder {
+            color: #6f7d8c;
+        }
+        .search-box button {
+            background-color: #4f7aa6;
+            border: none;
+            border-radius: 30px;
+            padding: 8px 18px;
+            color: white;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .dialogs-list, .search-results, .unread-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px 4px;
+        }
+        .dialog-item, .friend-item, .unread-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin: 2px 8px;
+            cursor: pointer;
+            position: relative;
+        }
+        .dialog-item:hover, .friend-item:hover, .unread-item:hover {
+            background-color: #202e3c;
+        }
+        .dialog-item.active {
+            background-color: #2b3e54;
+        }
+        .unread-item {
+            background-color: #1e2a36;
+            border-left: 3px solid #2b5278;
+        }
+        .unread-item.ignored {
+            border-left: 3px solid #8e9fad;
+            opacity: 0.7;
+        }
+        .unread-badge-item {
+            background-color: #ff3b30;
+            color: white;
+            font-size: 11px;
+            font-weight: bold;
+            min-width: 18px;
+            height: 18px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 5px;
+            margin-left: auto;
+        }
+        .ignored-badge-item {
+            background-color: #8e9fad;
+            color: white;
+            font-size: 11px;
+            font-weight: bold;
+            min-width: 18px;
+            height: 18px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 5px;
+            margin-left: auto;
+        }
+        .friend-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .friend-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+        }
+        .add-friend-btn {
+            background: #2b5278;
+            border: none;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+        .add-friend-btn:hover {
+            background: #3a6b96;
+        }
+        .friend-status {
+            color: #00ff00;
+            font-size: 12px;
+            font-weight: 600;
+            margin-right: 10px;
+        }
+        .ignored-status {
+            color: #8e9fad;
+            font-size: 11px;
+            font-style: italic;
+            margin-right: 10px;
+        }
+        .chat-area {
+            flex: 1;
+            background-color: #0e1621;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        .chat-header {
+            padding: 16px 24px;
+            background-color: #1e2a36;
+            border-bottom: 1px solid #10161e;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            color: #ecf2fa;
+            cursor: pointer;
+        }
+        .chat-header .avatar {
+            width: 48px;
+            height: 48px;
+            font-size: 20px;
+        }
+        .chat-header-info {
+            flex: 1;
+        }
+        .chat-header-info h3 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        .chat-header-info p {
+            font-size: 13px;
+            color: #8d9aaa;
+        }
+        .chat-header-actions {
+            display: flex;
+            gap: 8px;
+        }
+        .chat-action-btn {
+            background: none;
+            border: 1px solid #2b3e54;
+            color: #8e9fad;
+            padding: 6px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .chat-action-btn:hover {
+            background-color: #2b3e54;
+            color: white;
+        }
+        .chat-action-btn.danger:hover {
+            background-color: #4a2b2b;
+            border-color: #ff6b6b;
+            color: #ff6b6b;
+        }
+        .chat-action-btn.ignore:hover {
+            background-color: #2b3e54;
+            border-color: #8e9fad;
+            color: white;
+        }
+        .chat-action-btn.add-friend {
+            background-color: #2b5278;
+            border-color: #3a6b96;
+            color: white;
+        }
+        .chat-action-btn.add-friend:hover {
+            background-color: #3a6b96;
+        }
+        .blocked-badge {
+            background-color: #ff3b30;
+            color: white;
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            margin-left: 10px;
+        }
+        .ignored-badge {
+            background-color: #8e9fad;
+            color: white;
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            margin-left: 10px;
+        }
+        .messages-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .message {
+            max-width: 65%;
+            display: flex;
+            flex-direction: column;
+        }
+        .message.outgoing {
+            align-self: flex-end;
+        }
+        .message.incoming {
+            align-self: flex-start;
+        }
+        .bubble {
+            padding: 12px 18px;
+            border-radius: 22px;
+            font-size: 15px;
+            word-break: break-word;
+        }
+        .outgoing .bubble {
+            background-color: #2b5278;
+            color: white;
+            border-bottom-right-radius: 6px;
+        }
+        .incoming .bubble {
+            background-color: #202b36;
+            color: #e4ebf5;
+            border-bottom-left-radius: 6px;
+        }
+        .message-time {
+            font-size: 11px;
+            color: #7f8f9b;
+            margin: 5px 10px 0;
+        }
+        .message-input-area {
+            padding: 18px 24px;
+            background-color: #1e2a36;
+            border-top: 1px solid #10161e;
+            display: flex;
+            gap: 12px;
+        }
+        .message-input-area input {
+            flex: 1;
+            background-color: #242f3d;
+            border: none;
+            border-radius: 30px;
+            padding: 14px 20px;
+            color: #ecf2fa;
+            font-size: 15px;
+            outline: none;
+        }
+        .message-input-area input:disabled {
+            background-color: #1a2530;
+            color: #6d7e90;
+            cursor: not-allowed;
+        }
+        .message-input-area input::placeholder {
+            color: #6d7e90;
+        }
+        .send-btn {
+            background-color: #4f7aa6;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 22px;
+            cursor: pointer;
+        }
+        .send-btn:hover:not(:disabled) {
+            background-color: #6991bf;
+        }
+        .send-btn:disabled {
+            background-color: #2a3e54;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.75);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal-card {
+            background-color: #1e2a36;
+            width: 420px;
+            border-radius: 32px;
+            padding: 32px;
+            color: #e9f2fa;
+            box-shadow: 0 20px 40px black;
+        }
+        .modal-card h2 {
+            margin-bottom: 24px;
+            font-size: 28px;
+            color: white;
+        }
+        .modal-card input, .modal-card textarea {
+            width: 100%;
+            background-color: #0f1a24;
+            border: 1px solid #2c4054;
+            border-radius: 40px;
+            padding: 15px 20px;
+            margin: 8px 0;
+            color: white;
+            font-size: 16px;
+            outline: none;
+        }
+        .modal-card textarea {
+            border-radius: 20px;
+            resize: vertical;
+            min-height: 80px;
+        }
+        .modal-card button {
+            background-color: #2b5278;
+            border: none;
+            color: white;
+            font-weight: 700;
+            font-size: 16px;
+            padding: 15px;
+            border-radius: 40px;
+            width: 100%;
+            margin-top: 24px;
+            cursor: pointer;
+        }
+        .modal-card button:hover {
+            background-color: #386e9b;
+        }
+        .modal-card button.danger {
+            background-color: #4a2b2b;
+            color: #ff6b6b;
+            margin-top: 10px;
+        }
+        .modal-card button.danger:hover {
+            background-color: #5f3535;
+        }
+        .avatar-upload {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .avatar-preview {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #2b5278, #1f3a54);
+            margin-bottom: 10px;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .avatar-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .avatar-preview .default-avatar {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 42px;
+            font-weight: 700;
+            color: white;
+        }
+        .file-input {
+            display: none;
+        }
+        .hint {
+            color: #98aebb;
+            font-size: 13px;
+            margin-top: 16px;
+            text-align: center;
+        }
+        .error-message {
+            color: #ff6b6b;
+            font-size: 13px;
+            margin-top: 5px;
+            text-align: center;
+            min-height: 20px;
+            font-weight: bold;
+        }
+        .profile-view {
+            padding: 24px;
+            background-color: #17212b;
+            border-radius: 28px;
+            margin: 20px;
+            color: white;
+            text-align: center;
+        }
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin: 0 auto 16px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s;
+            border: 4px solid #3870a6;
+        }
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .profile-avatar .default-avatar {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(145deg, #2b5f8a, #17416b);
+            font-size: 42px;
+            font-weight: 700;
+            color: white;
+        }
+        .profile-avatar:hover {
+            transform: scale(1.05);
+        }
+        .profile-name {
+            font-size: 26px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            cursor: pointer;
+        }
+        .profile-name:hover {
+            text-decoration: underline;
+        }
+        .profile-id {
+            color: #7e9cbb;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+        .profile-bio {
+            background-color: #1d2b39;
+            padding: 14px;
+            border-radius: 24px;
+            color: #bdd1e4;
+            margin-bottom: 20px;
+        }
+        .profile-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .profile-btn {
+            background-color: #2b3e54;
+            border: none;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+        .profile-btn:hover {
+            background-color: #34495e;
+        }
+        .profile-btn.danger {
+            background-color: #4a2b2b;
+            color: #ff6b6b;
+        }
+        .profile-btn.danger:hover {
+            background-color: #5f3535;
+        }
+        .profile-relation-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        .badge-friend {
+            background-color: #2b5278;
+            color: white;
+        }
+        .badge-ignored {
+            background-color: #8e9fad;
+            color: white;
+        }
+        .badge-blocked {
+            background-color: #ff3b30;
+            color: white;
+        }
+        .badge-blocked-by {
+            background-color: #ff3b30;
+            color: white;
+        }
+        .toast-notification {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background-color: #2b5278;
+            color: white;
+            padding: 16px 24px;
+            border-radius: 60px;
+            z-index: 2000;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* ========== БЛОК ЗАБЛОКИРОВАННЫХ ========== */
+        .blocked-section {
+            border-top: 1px solid #1e2a36;
+            margin-top: auto;
+            background-color: #17212b;
+        }
+        .blocked-header {
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            background-color: #1e2a36;
+            border-bottom: 1px solid #10161e;
+        }
+        .blocked-header:hover {
+            background-color: #2b3e54;
+        }
+        .blocked-header h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #ff6b6b;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .blocked-count {
+            background-color: #ff3b30;
+            color: white;
+            font-size: 11px;
+            font-weight: bold;
+            min-width: 18px;
+            height: 18px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 5px;
+        }
+        .blocked-list {
+            max-height: 200px;
+            overflow-y: auto;
+            padding: 8px 4px;
+        }
+        .blocked-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 12px;
+            border-radius: 12px;
+            margin: 2px 8px;
+            cursor: pointer;
+        }
+        .blocked-item:hover {
+            background-color: #202e3c;
+        }
+        .blocked-item .avatar {
+            width: 32px;
+            height: 32px;
+            font-size: 14px;
+        }
+        .blocked-info {
+            flex: 1;
+        }
+        .blocked-info h4 {
+            font-size: 13px;
+            color: white;
+        }
+        .blocked-info p {
+            font-size: 11px;
+            color: #8e9fad;
+        }
+        .unblock-btn {
+            background: #4a2b2b;
+            border: none;
+            color: #ff6b6b;
+            padding: 4px 8px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+        .unblock-btn:hover {
+            background: #5f3535;
+            color: #ff8a8a;
+        }
+        .empty-blocked {
+            color: #8e9fad;
+            text-align: center;
+            padding: 15px;
+            font-size: 12px;
+        }
+
+        /* ========== СТИЛИ ДЛЯ ПОПАПА НЕЗНАКОМЦА ========== */
+        .stranger-popup {
+            position: absolute;
+            top: 100px;
+            right: 30px;
+            width: 320px;
+            background-color: #1e2a36;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid #2b3e54;
+            z-index: 100;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        .stranger-popup.minimized {
+            height: 50px;
+            overflow: hidden;
+        }
+        .popup-header {
+            padding: 15px 20px;
+            background-color: #17212b;
+            border-bottom: 1px solid #2b3e54;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+        }
+        .popup-header h3 {
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        .popup-header button {
+            background: none;
+            border: none;
+            color: #8e9fad;
+            font-size: 18px;
+            cursor: pointer;
+        }
+        .popup-header button:hover {
+            color: white;
+        }
+        .popup-content {
+            padding: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .stranger-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .stranger-info .avatar {
+            width: 60px;
+            height: 60px;
+            font-size: 24px;
+        }
+        .stranger-details {
+            flex: 1;
+        }
+        .stranger-details h4 {
+            color: white;
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+        .stranger-details p {
+            color: #8e9fad;
+            font-size: 13px;
+        }
+        .stranger-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .stranger-actions button {
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .add-friend-action {
+            background-color: #2b5278;
+            color: white;
+        }
+        .add-friend-action:hover {
+            background-color: #3a6b96;
+        }
+        .block-action {
+            background-color: #4a2b2b;
+            color: #ff6b6b;
+        }
+        .block-action:hover {
+            background-color: #5f3535;
+        }
+        .ignore-action {
+            background-color: #2b3e54;
+            color: #8e9fad;
+        }
+        .ignore-action:hover {
+            background-color: #34495e;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+    (function() {
+        // ========== ИНИЦИАЛИЗАЦИЯ ==========
+        let users = [];
+        let currentUser = null;
+        let messages = {};
+        let selectedFriendId = null;
+        let activeTab = 'dialogs';
+        
+        let friends = {};
+        let unreadMessages = {};
+        
+        // ========== СПИСОК ИГНОРИРУЕМЫХ ==========
+        let ignoredUsers = {}; // { userId: [ignoredUserId1, ignoredUserId2] }
+        
+        // ========== СПИСОК ЗАБЛОКИРОВАННЫХ ==========
+        let blockedUsers = {}; // { userId: [blockedUserId1, blockedUserId2] }
+        
+        let showBlockedSection = true; // Показывать ли раздел с заблокированными
+
+        // ========== ПЕРЕМЕННЫЕ ДЛЯ ВСПЛЫВАЮЩЕГО ОКНА НЕЗНАКОМЦА ==========
+        let showStrangerPopup = false;
+        let strangerPopupMinimized = false;
+        let currentStrangerId = null;
+
+        // ========== ПЕРЕМЕННЫЕ ДЛЯ РЕДАКТИРОВАНИЯ ПРОФИЛЯ ==========
+        let showProfileEdit = false;
+        let editName = '';
+        let editId = '';
+        let editBio = '';
+        let editAvatar = '';
+        let editIdError = '';
+
+        // ========== ПЕРЕМЕННЫЕ ДЛЯ ПРОСМОТРА ПРОФИЛЯ ДРУГОГО ПОЛЬЗОВАТЕЛЯ ==========
+        let viewingProfileId = null;
+
+        const STORAGE_KEY = 'flymesit_final_v30';
+
+        // ========== СОСТОЯНИЕ ПОЛЯ ВВОДА ==========
+        let inputState = {
+            messageInput: {
+                value: '',
+                selectionStart: 0,
+                selectionEnd: 0,
+                isFocused: false,
+                lastUpdate: 0
+            },
+            searchInput: {
+                value: '',
+                selectionStart: 0,
+                selectionEnd: 0,
+                isFocused: false,
+                lastUpdate: 0
+            }
+        };
+
+        let isTyping = false;
+        let typingTimer = null;
+
+        // ========== ЗАГРУЗКА ДАННЫХ ==========
+        function loadData() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const data = JSON.parse(saved);
+                    users = data.users || [];
+                    currentUser = data.currentUser || null;
+                    messages = data.messages || {};
+                    friends = data.friends || {};
+                    unreadMessages = data.unreadMessages || {};
+                    blockedUsers = data.blockedUsers || {};
+                    ignoredUsers = data.ignoredUsers || {};
+                    
+                    if (currentUser) {
+                        const freshUser = users.find(u => u.id === currentUser.id);
+                        if (freshUser) {
+                            currentUser = freshUser;
+                        }
+                    }
+                    
+                    console.log('✅ Загружено:', { 
+                        users: users.length, 
+                        currentUser: currentUser?.id,
+                        friends: friends,
+                        blocked: blockedUsers,
+                        ignored: ignoredUsers
+                    });
+                }
+            } catch (e) {
+                console.error('❌ Ошибка загрузки:', e);
+            }
+        }
+
+        // ========== СОХРАНЕНИЕ ДАННЫХ ==========
+        function saveData() {
+            try {
+                const dataToSave = {
+                    users: users,
+                    currentUser: currentUser,
+                    messages: messages,
+                    friends: friends,
+                    unreadMessages: unreadMessages,
+                    blockedUsers: blockedUsers,
+                    ignoredUsers: ignoredUsers
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(dataToSave));
+                console.log('✅ Сохранено:', { 
+                    currentUser: currentUser?.id,
+                    friends: friends,
+                    blocked: blockedUsers,
+                    ignored: ignoredUsers
+                });
+            } catch (e) {
+                console.error('❌ Ошибка сохранения:', e);
+            }
+        }
+
+        // ========== СОХРАНЕНИЕ СОСТОЯНИЯ ИНПУТА ==========
+        function saveInputState() {
+            const messageInput = document.getElementById('message-input');
+            const searchInput = document.getElementById('search-input');
+            
+            if (messageInput) {
+                inputState.messageInput = {
+                    value: messageInput.value,
+                    selectionStart: messageInput.selectionStart,
+                    selectionEnd: messageInput.selectionEnd,
+                    isFocused: document.activeElement === messageInput,
+                    lastUpdate: Date.now()
+                };
+            }
+            
+            if (searchInput) {
+                inputState.searchInput = {
+                    value: searchInput.value,
+                    selectionStart: searchInput.selectionStart,
+                    selectionEnd: searchInput.selectionEnd,
+                    isFocused: document.activeElement === searchInput,
+                    lastUpdate: Date.now()
+                };
+            }
+        }
+
+        // ========== ВОССТАНОВЛЕНИЕ СОСТОЯНИЯ ИНПУТА ==========
+        function restoreInputState() {
+            const messageInput = document.getElementById('message-input');
+            const searchInput = document.getElementById('search-input');
+            
+            if (messageInput && inputState.messageInput.value !== undefined && !messageInput.disabled) {
+                messageInput.value = inputState.messageInput.value;
+                
+                if (inputState.messageInput.isFocused) {
+                    setTimeout(() => {
+                        messageInput.focus();
+                        messageInput.setSelectionRange(
+                            inputState.messageInput.selectionStart,
+                            inputState.messageInput.selectionEnd
+                        );
+                    }, 0);
+                }
+            }
+            
+            if (searchInput && inputState.searchInput.value !== undefined) {
+                searchInput.value = inputState.searchInput.value;
+                
+                if (inputState.searchInput.isFocused) {
+                    setTimeout(() => {
+                        searchInput.focus();
+                        searchInput.setSelectionRange(
+                            inputState.searchInput.selectionStart,
+                            inputState.searchInput.selectionEnd
+                        );
+                    }, 0);
+                }
+            }
+        }
+
+        // ========== ПРОВЕРКА, НУЖНО ЛИ ОБНОВЛЯТЬ ==========
+        function shouldRender(data) {
+            if (isTyping) {
+                return false;
+            }
+            
+            const messagesChanged = JSON.stringify(messages) !== JSON.stringify(data.messages);
+            const unreadChanged = JSON.stringify(unreadMessages) !== JSON.stringify(data.unreadMessages);
+            const friendsChanged = JSON.stringify(friends) !== JSON.stringify(data.friends);
+            const usersChanged = JSON.stringify(users) !== JSON.stringify(data.users);
+            const blockedChanged = JSON.stringify(blockedUsers) !== JSON.stringify(data.blockedUsers);
+            const ignoredChanged = JSON.stringify(ignoredUsers) !== JSON.stringify(data.ignoredUsers);
+            
+            return messagesChanged || unreadChanged || friendsChanged || usersChanged || blockedChanged || ignoredChanged;
+        }
+
+        // ========== УВЕДОМЛЕНИЯ ==========
+        function showNotification(title, body) {
+            if (Notification.permission === 'granted') {
+                new Notification(title, { body });
+            }
+            
+            const toast = document.createElement('div');
+            toast.className = 'toast-notification';
+            toast.innerText = `✉️ ${title}: ${body}`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function isIdUnique(id, excludeUserId = null) {
+            return !users.some(user => user.id === id && user.id !== excludeUserId);
+        }
+
+        function getCurrentUserFriends() {
+            if (!currentUser) return [];
+            const friendIds = friends[currentUser.id] || [];
+            return users.filter(u => friendIds.includes(u.id));
+        }
+
+        function isFriend(userId) {
+            if (!currentUser) return false;
+            return friends[currentUser.id]?.includes(userId) || false;
+        }
+
+        // ========== ФУНКЦИИ ДЛЯ ДРУЗЕЙ ==========
+        function addFriend(friendId) {
+            if (!currentUser) return false;
+            if (friendId === currentUser.id) return false;
+            
+            if (!friends[currentUser.id]) {
+                friends[currentUser.id] = [];
+            }
+            
+            if (!friends[currentUser.id].includes(friendId)) {
+                friends[currentUser.id].push(friendId);
+                
+                if (ignoredUsers[currentUser.id]) {
+                    ignoredUsers[currentUser.id] = ignoredUsers[currentUser.id].filter(id => id !== friendId);
+                }
+                
+                saveData();
+                
+                const friend = users.find(u => u.id === friendId);
+                showNotification('Друг добавлен', `Теперь вы можете общаться с ${friend?.name || friendId}`);
+                
+                return true;
+            }
+            return false;
+        }
+
+        function removeFriend(friendId) {
+            if (!currentUser) return;
+            
+            if (friends[currentUser.id]) {
+                friends[currentUser.id] = friends[currentUser.id].filter(id => id !== friendId);
+                saveData();
+                showNotification('Друг удален', 'Пользователь удален из списка друзей');
+                
+                if (selectedFriendId === friendId) {
+                    selectedFriendId = null;
+                }
+            }
+        }
+
+        // ========== ПОЛУЧИТЬ ВСЕХ С КЕМ ЕСТЬ ДИАЛОГ ==========
+        function getAllDialogPartners() {
+            if (!currentUser) return [];
+            
+            const userMessages = messages[currentUser.id] || {};
+            return Object.keys(userMessages);
+        }
+
+        // ========== ФУНКЦИИ ДЛЯ НЕПРОЧИТАННЫХ ==========
+        function getUnreadForCurrentUser() {
+            if (!currentUser) return {};
+            
+            const allUnread = unreadMessages[currentUser.id] || {};
+            const ignored = ignoredUsers[currentUser.id] || [];
+            const dialogPartners = getAllDialogPartners();
+            
+            const result = {};
+            
+            dialogPartners.forEach(userId => {
+                if (allUnread[userId] > 0) {
+                    result[userId] = allUnread[userId];
+                } else {
+                    result[userId] = 0;
+                }
+            });
+            
+            return result;
+        }
+
+        function getTotalUnreadCount() {
+            if (!currentUser) return 0;
+            
+            const allUnread = unreadMessages[currentUser.id] || {};
+            const ignored = ignoredUsers[currentUser.id] || [];
+            
+            let total = 0;
+            for (let userId in allUnread) {
+                if (!ignored.includes(userId)) {
+                    total += allUnread[userId];
+                }
+            }
+            return total;
+        }
+
+        function markAsRead(fromUserId) {
+            if (!currentUser) return;
+            
+            if (!unreadMessages[currentUser.id]) {
+                unreadMessages[currentUser.id] = {};
+            }
+            
+            if (unreadMessages[currentUser.id][fromUserId]) {
+                delete unreadMessages[currentUser.id][fromUserId];
+                saveData();
+            }
+        }
+
+        // ========== ФУНКЦИИ ДЛЯ ИГНОРИРОВАНИЯ ==========
+        function toggleIgnore(userId) {
+            if (!currentUser) return;
+            if (userId === currentUser.id) return;
+            if (isBlocked(userId)) return;
+            
+            if (!ignoredUsers[currentUser.id]) {
+                ignoredUsers[currentUser.id] = [];
+            }
+            
+            if (ignoredUsers[currentUser.id].includes(userId)) {
+                ignoredUsers[currentUser.id] = ignoredUsers[currentUser.id].filter(id => id !== userId);
+                showNotification('Игнорирование отключено', 'Вы снова будете видеть уведомления от этого пользователя');
+            } else {
+                ignoredUsers[currentUser.id].push(userId);
+                showNotification('Пользователь добавлен в игнорируемые', 'Вы будете видеть диалог, но счетчик не будет увеличиваться');
+            }
+            
+            saveData();
+            
+            if (selectedFriendId === userId) {
+                renderApp();
+            }
+        }
+
+        function isIgnored(userId) {
+            if (!currentUser) return false;
+            return ignoredUsers[currentUser.id]?.includes(userId) || false;
+        }
+
+        // ========== ФУНКЦИИ ДЛЯ БЛОКИРОВКИ ==========
+        function isBlocked(blockedUserId) {
+            if (!currentUser) return false;
+            return blockedUsers[currentUser.id]?.includes(blockedUserId) || false;
+        }
+
+        function isBlockedBy(otherUserId) {
+            if (!currentUser) return false;
+            return blockedUsers[otherUserId]?.includes(currentUser.id) || false;
+        }
+
+        function getBlockedUsers() {
+            if (!currentUser) return [];
+            const blockedIds = blockedUsers[currentUser.id] || [];
+            return users.filter(u => blockedIds.includes(u.id));
+        }
+
+        function blockUser(userId) {
+            if (!currentUser) return;
+            if (userId === currentUser.id) return;
+            
+            if (!blockedUsers[currentUser.id]) {
+                blockedUsers[currentUser.id] = [];
+            }
+            
+            if (!blockedUsers[currentUser.id].includes(userId)) {
+                blockedUsers[currentUser.id].push(userId);
+                
+                if (friends[currentUser.id]) {
+                    friends[currentUser.id] = friends[currentUser.id].filter(id => id !== userId);
+                }
+                
+                if (ignoredUsers[currentUser.id]) {
+                    ignoredUsers[currentUser.id] = ignoredUsers[currentUser.id].filter(id => id !== userId);
+                }
+                
+                clearUnreadFromUser(userId);
+                
+                saveData();
+                showNotification('Пользователь заблокирован', 'Вы больше не будете получать сообщения от этого пользователя');
+                
+                if (selectedFriendId === userId) {
+                    selectedFriendId = null;
+                }
+                
+                showStrangerPopup = false;
+                currentStrangerId = null;
+            }
+        }
+
+        function unblockUser(userId) {
+            if (!currentUser) return;
+            
+            if (blockedUsers[currentUser.id]) {
+                blockedUsers[currentUser.id] = blockedUsers[currentUser.id].filter(id => id !== userId);
+                saveData();
+                showNotification('Пользователь разблокирован', 'Теперь вы снова можете получать сообщения');
+                renderApp();
+            }
+        }
+
+        function clearUnreadFromUser(userId) {
+            if (!currentUser) return;
+            
+            if (unreadMessages[currentUser.id] && unreadMessages[currentUser.id][userId]) {
+                delete unreadMessages[currentUser.id][userId];
+                saveData();
+            }
+        }
+
+        // ========== ФУНКЦИЯ ДЛЯ ПОКАЗА ПОПАПА НЕЗНАКОМЦА ==========
+        function showStrangerDialog(userId) {
+            if (!userId) return;
+            if (isFriend(userId)) return;
+            if (isBlocked(userId)) return;
+            
+            currentStrangerId = userId;
+            showStrangerPopup = true;
+            strangerPopupMinimized = false;
+            renderApp();
+        }
+
+        // ========== ФУНКЦИИ ДЛЯ АВАТАРА ==========
+        function handleAvatarUpload(file, callback) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                callback(e.target.result);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // ========== ФУНКЦИИ ДЛЯ РЕДАКТИРОВАНИЯ ПРОФИЛЯ ==========
+        function openProfileEdit() {
+            showProfileEdit = true;
+            editName = currentUser.name;
+            editId = currentUser.id;
+            editBio = currentUser.bio || '';
+            editAvatar = currentUser.avatar || '';
+            editIdError = '';
+            renderApp();
+        }
+
+        function closeProfileEdit() {
+            showProfileEdit = false;
+            renderApp();
+        }
+
+        function saveProfileChanges() {
+            if (!editName.trim() || !editId.trim()) {
+                showNotification('Ошибка', 'Имя и ID не могут быть пустыми');
+                return;
+            }
+
+            const idRegex = /^[a-zA-Z0-9._-]+$/;
+            if (!idRegex.test(editId)) {
+                editIdError = 'ID может содержать только буквы, цифры и символы . _ -';
+                renderApp();
+                return;
+            }
+
+            if (editId !== currentUser.id && !isIdUnique(editId)) {
+                editIdError = 'Этот ID уже занят другим пользователем';
+                renderApp();
+                return;
+            }
+
+            const oldId = currentUser.id;
+            currentUser.name = editName.trim();
+            currentUser.id = editId.trim();
+            currentUser.bio = editBio.trim() || 'Пользователь не указал информацию';
+            if (editAvatar) {
+                currentUser.avatar = editAvatar;
+            }
+
+            if (oldId !== currentUser.id) {
+                const userIndex = users.findIndex(u => u.id === oldId);
+                if (userIndex !== -1) {
+                    users[userIndex] = currentUser;
+                }
+
+                if (friends[oldId]) {
+                    friends[currentUser.id] = friends[oldId];
+                    delete friends[oldId];
+                }
+
+                if (messages[oldId]) {
+                    messages[currentUser.id] = messages[oldId];
+                    delete messages[oldId];
+                }
+
+                if (unreadMessages[oldId]) {
+                    unreadMessages[currentUser.id] = unreadMessages[oldId];
+                    delete unreadMessages[oldId];
+                }
+
+                if (blockedUsers[oldId]) {
+                    blockedUsers[currentUser.id] = blockedUsers[oldId];
+                    delete blockedUsers[oldId];
+                }
+
+                if (ignoredUsers[oldId]) {
+                    ignoredUsers[currentUser.id] = ignoredUsers[oldId];
+                    delete ignoredUsers[oldId];
+                }
+
+                Object.keys(friends).forEach(userId => {
+                    if (friends[userId] && friends[userId].includes(oldId)) {
+                        friends[userId] = friends[userId].map(id => id === oldId ? currentUser.id : id);
+                    }
+                });
+
+                Object.keys(blockedUsers).forEach(userId => {
+                    if (blockedUsers[userId] && blockedUsers[userId].includes(oldId)) {
+                        blockedUsers[userId] = blockedUsers[userId].map(id => id === oldId ? currentUser.id : id);
+                    }
+                });
+
+                Object.keys(ignoredUsers).forEach(userId => {
+                    if (ignoredUsers[userId] && ignoredUsers[userId].includes(oldId)) {
+                        ignoredUsers[userId] = ignoredUsers[userId].map(id => id === oldId ? currentUser.id : id);
+                    }
+                });
+
+                Object.keys(messages).forEach(userId => {
+                    if (userId !== currentUser.id && messages[userId] && messages[userId][oldId]) {
+                        messages[userId][currentUser.id] = messages[userId][oldId];
+                        delete messages[userId][oldId];
+                    }
+                });
+
+                Object.keys(unreadMessages).forEach(userId => {
+                    if (userId !== currentUser.id && unreadMessages[userId] && unreadMessages[userId][oldId]) {
+                        unreadMessages[userId][currentUser.id] = unreadMessages[userId][oldId];
+                        delete unreadMessages[userId][oldId];
+                    }
+                });
+
+                if (selectedFriendId === oldId) {
+                    selectedFriendId = currentUser.id;
+                }
+                
+                if (viewingProfileId === oldId) {
+                    viewingProfileId = currentUser.id;
+                }
+            } else {
+                const userIndex = users.findIndex(u => u.id === currentUser.id);
+                if (userIndex !== -1) {
+                    users[userIndex] = currentUser;
+                }
+            }
+
+            saveData();
+            showProfileEdit = false;
+            showNotification('Профиль обновлен', 'Изменения сохранены');
+            renderApp();
+        }
+
+        function deleteAccount() {
+            if (!currentUser) return;
+            
+            if (confirm('Вы уверены, что хотите удалить аккаунт? Это действие нельзя отменить.')) {
+                users = users.filter(u => u.id !== currentUser.id);
+                
+                delete friends[currentUser.id];
+                Object.keys(friends).forEach(userId => {
+                    if (friends[userId]) {
+                        friends[userId] = friends[userId].filter(id => id !== currentUser.id);
+                    }
+                });
+
+                delete messages[currentUser.id];
+                Object.keys(messages).forEach(userId => {
+                    if (messages[userId] && messages[userId][currentUser.id]) {
+                        delete messages[userId][currentUser.id];
+                    }
+                });
+
+                delete unreadMessages[currentUser.id];
+                Object.keys(unreadMessages).forEach(userId => {
+                    if (unreadMessages[userId] && unreadMessages[userId][currentUser.id]) {
+                        delete unreadMessages[userId][currentUser.id];
+                    }
+                });
+
+                delete blockedUsers[currentUser.id];
+                Object.keys(blockedUsers).forEach(userId => {
+                    if (blockedUsers[userId]) {
+                        blockedUsers[userId] = blockedUsers[userId].filter(id => id !== currentUser.id);
+                    }
+                });
+
+                delete ignoredUsers[currentUser.id];
+                Object.keys(ignoredUsers).forEach(userId => {
+                    if (ignoredUsers[userId]) {
+                        ignoredUsers[userId] = ignoredUsers[userId].filter(id => id !== currentUser.id);
+                    }
+                });
+
+                currentUser = null;
+                selectedFriendId = null;
+                viewingProfileId = null;
+                saveData();
+                showNotification('Аккаунт удален', 'Все ваши данные были удалены');
+                renderApp();
+            }
+        }
+
+        // ========== ФУНКЦИИ ДЛЯ ПРОСМОТРА ПРОФИЛЯ ==========
+        function viewProfile(userId) {
+            if (!userId) return;
+            viewingProfileId = userId;
+            renderApp();
+        }
+
+        function closeProfileView() {
+            viewingProfileId = null;
+            renderApp();
+        }
+
+        loadData();
+
+        // ========== РЕГИСТРАЦИЯ ==========
+        function renderRegistration() {
+            const app = document.getElementById('app');
+            app.innerHTML = `
+                <div class="modal-overlay">
+                    <div class="modal-card">
+                        <h2>✨ FlY-MESiT</h2>
+                        
+                        <input type="text" id="reg-name" placeholder="Ваше имя" autocomplete="off">
+                        <input type="text" id="reg-id" placeholder="Желаемый ID (уникальный)" autocomplete="off">
+                        <div style="font-size:12px; color:#a0b8cf; margin-bottom:8px;">ID может содержать буквы, цифры и символы . _ -</div>
+                        <input type="password" id="reg-pass" placeholder="Пароль" autocomplete="off">
+                        <div id="id-error" class="error-message"></div>
+                        <button id="reg-btn">Продолжить</button>
+                        <div class="hint">Уже есть ID? Введите свои данные для входа</div>
+                    </div>
+                </div>
+            `;
+
+            const nameInput = document.getElementById('reg-name');
+            const idInput = document.getElementById('reg-id');
+            const passInput = document.getElementById('reg-pass');
+            const errorDiv = document.getElementById('id-error');
+            const regBtn = document.getElementById('reg-btn');
+
+            idInput.addEventListener('input', () => {
+                const id = idInput.value.trim();
+                if (id) {
+                    const existingUser = users.find(u => u.id === id);
+                    if (existingUser) {
+                        errorDiv.textContent = '⚠️ Этот ID уже существует. Введите пароль для входа';
+                        errorDiv.style.color = '#ffaa00';
+                    } else {
+                        errorDiv.textContent = '✅ ID свободен';
+                        errorDiv.style.color = '#00ff00';
+                    }
+                } else {
+                    errorDiv.textContent = '';
+                }
+            });
+
+            regBtn.addEventListener('click', () => {
+                const name = nameInput.value.trim();
+                const id = idInput.value.trim();
+                const pass = passInput.value.trim();
+                
+                if (!name || !id || !pass) {
+                    alert('Заполните все поля');
+                    return;
+                }
+
+                const idRegex = /^[a-zA-Z0-9._-]+$/;
+                if (!idRegex.test(id)) {
+                    alert('ID может содержать только буквы, цифры и символы . _ -');
+                    return;
+                }
+
+                try {
+                    const saved = localStorage.getItem(STORAGE_KEY);
+                    if (saved) {
+                        const data = JSON.parse(saved);
+                        users = data.users || [];
+                    }
+                } catch (e) {
+                    console.error('Ошибка при перезагрузке пользователей:', e);
+                }
+
+                const existingUser = users.find(u => u.id === id);
+                
+                if (existingUser) {
+                    if (existingUser.password === pass) {
+                        currentUser = existingUser;
+                        saveData();
+                        renderApp();
+                    } else {
+                        alert('❌ Неверный пароль для этого ID');
+                    }
+                } else {
+                    if (!isIdUnique(id)) {
+                        errorDiv.textContent = '❌ Этот ID уже занят! Придумайте другой';
+                        errorDiv.style.color = '#ff0000';
+                        return;
+                    }
+                    
+                    const newUser = { 
+                        id: id, 
+                        name: name, 
+                        password: pass, 
+                        bio: 'Пользователь не указал информацию',
+                        avatar: ''
+                    };
+                    users.push(newUser);
+                    currentUser = newUser;
+                    
+                    if (!messages[currentUser.id]) {
+                        messages[currentUser.id] = {};
+                    }
+                    if (!friends[currentUser.id]) {
+                        friends[currentUser.id] = [];
+                    }
+                    if (!unreadMessages[currentUser.id]) {
+                        unreadMessages[currentUser.id] = {};
+                    }
+                    if (!blockedUsers[currentUser.id]) {
+                        blockedUsers[currentUser.id] = [];
+                    }
+                    if (!ignoredUsers[currentUser.id]) {
+                        ignoredUsers[currentUser.id] = [];
+                    }
+                    
+                    saveData();
+                    renderApp();
+                }
+            });
+        }
+
+        // ========== ОСНОВНОЙ ИНТЕРФЕЙС ==========
+        function renderApp() {
+            const app = document.getElementById('app');
+            
+            if (!currentUser) {
+                renderRegistration();
+                return;
+            }
+
+            if (showProfileEdit) {
+                renderProfileEdit();
+                return;
+            }
+
+            if (viewingProfileId) {
+                renderUserProfile(viewingProfileId);
+                return;
+            }
+
+            saveInputState();
+
+            const friendsList = getCurrentUserFriends();
+            const unreadForCurrent = getUnreadForCurrentUser();
+            const totalUnread = getTotalUnreadCount();
+            const blockedList = getBlockedUsers();
+            
+            const getLastMsg = (friendId) => {
+                const chat = messages[currentUser.id]?.[friendId] || [];
+                if (chat.length === 0) return 'Нет сообщений';
+                const last = chat[chat.length-1];
+                return (last.outgoing ? 'Вы: ' : '') + last.text.substring(0, 20) + (last.text.length > 20 ? '…' : '');
+            };
+
+            const renderAvatar = (user) => {
+                if (user.avatar) {
+                    return `<img src="${user.avatar}" alt="avatar">`;
+                } else {
+                    return `<div class="default-avatar">${user.name.charAt(0).toUpperCase()}</div>`;
+                }
+            };
+
+            app.innerHTML = `
+                <div class="sidebar">
+                    <div class="sidebar-header">
+                        <div class="current-user" id="show-my-profile">
+                            <div class="avatar">${renderAvatar(currentUser)}</div>
+                            <div>
+                                <div class="user-name">${currentUser.name}</div>
+                                <div class="user-id">${currentUser.id}</div>
+                            </div>
+                        </div>
+                        <div class="header-actions">
+                            <button class="icon-btn" id="logout-btn" title="Выйти">🚪</button>
+                        </div>
+                    </div>
+                    
+                    <div class="tabs">
+                        <button class="tab ${activeTab === 'dialogs' ? 'active' : ''}" data-tab="dialogs">Диалоги</button>
+                        <button class="tab ${activeTab === 'unread' ? 'active' : ''}" data-tab="unread">
+                            Непрочитанное
+                            ${totalUnread > 0 ? `<span class="unread-badge">${totalUnread}</span>` : ''}
+                        </button>
+                        <button class="tab ${activeTab === 'search' ? 'active' : ''}" data-tab="search">Поиск</button>
+                    </div>
+
+                    <div id="sidebar-content"></div>
+                    
+                    <!-- БЛОК ЗАБЛОКИРОВАННЫХ -->
+                    <div class="blocked-section">
+                        <div class="blocked-header" id="toggle-blocked">
+                            <h3>
+                                <span>🚫 Заблокированные</span>
+                                ${blockedList.length > 0 ? `<span class="blocked-count">${blockedList.length}</span>` : ''}
+                            </h3>
+                            <span class="icon-btn" style="font-size: 16px;">${showBlockedSection ? '▼' : '▲'}</span>
+                        </div>
+                        ${showBlockedSection ? `
+                        <div class="blocked-list">
+                            ${blockedList.length === 0 ? 
+                                '<div class="empty-blocked">У вас нет заблокированных пользователей</div>' : 
+                                blockedList.map(user => `
+                                    <div class="blocked-item" onclick="viewProfile('${user.id}')">
+                                        <div class="avatar">${renderAvatar(user)}</div>
+                                        <div class="blocked-info">
+                                            <h4>${user.name}</h4>
+                                            <p>${user.id}</p>
+                                        </div>
+                                        <button class="unblock-btn" onclick="event.stopPropagation(); unblockUserFromSidebar('${user.id}')">Разблокировать</button>
+                                    </div>
+                                `).join('')
+                            }
+                        </div>
+                        ` : ''}
+                    </div>
+                </div>
+
+                <div class="chat-area" id="chat-area">
+                    ${selectedFriendId ? renderChatHeader(selectedFriendId) : '<div style="color: gray; text-align: center; margin-top: 40px;">Выберите диалог</div>'}
+                    <div class="messages-container" id="messages-container"></div>
+                    ${selectedFriendId ? renderMessageInput(selectedFriendId) : ''}
+                </div>
+
+                ${renderStrangerPopup()}
+            `;
+
+            setTimeout(() => {
+                restoreInputState();
+            }, 0);
+
+            document.getElementById('toggle-blocked')?.addEventListener('click', () => {
+                showBlockedSection = !showBlockedSection;
+                renderApp();
+            });
+
+            const sidebarContent = document.getElementById('sidebar-content');
+            
+            if (activeTab === 'dialogs') {
+                let html = '<div class="dialogs-list">';
+                if (friendsList.length === 0) {
+                    html += '<div style="padding:20px; color:#8d9aaa; text-align:center;">У вас пока нет друзей.<br>Найдите их по ID в поиске и добавьте!</div>';
+                } else {
+                    friendsList.forEach(friend => {
+                        const unreadCount = unreadMessages[currentUser.id]?.[friend.id] || 0;
+                        html += `
+                            <div class="dialog-item ${selectedFriendId === friend.id ? 'active' : ''}" data-id="${friend.id}" onclick="selectDialog('${friend.id}')">
+                                <div class="avatar">${renderAvatar(friend)}</div>
+                                <div style="flex:1">
+                                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                                        <strong onclick="event.stopPropagation(); viewProfile('${friend.id}')" style="cursor:pointer;">${friend.name}</strong>
+                                        ${unreadCount > 0 ? `<span class="unread-badge-item">${unreadCount}</span>` : ''}
+                                    </div>
+                                    <div style="color:#7d8b9b; font-size:13px;">${getLastMsg(friend.id)}</div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                }
+                html += '</div>';
+                sidebarContent.innerHTML = html;
+                
+            } else if (activeTab === 'unread') {
+                let html = '<div class="unread-list">';
+                
+                const dialogPartners = getAllDialogPartners();
+                
+                if (dialogPartners.length === 0) {
+                    html += '<div style="padding:20px; color:#8d9aaa; text-align:center;">У вас пока нет диалогов</div>';
+                } else {
+                    dialogPartners.forEach(userId => {
+                        const user = users.find(u => u.id === userId);
+                        if (user) {
+                            const unreadCount = unreadMessages[currentUser.id]?.[userId] || 0;
+                            const isUserIgnored = isIgnored(userId);
+                            const lastMsg = messages[currentUser.id]?.[userId]?.slice(-1)[0];
+                            
+                            html += `
+                                <div class="unread-item ${isUserIgnored ? 'ignored' : ''}" data-id="${userId}" onclick="selectDialog('${userId}')">
+                                    <div class="avatar">${renderAvatar(user)}</div>
+                                    <div style="flex:1">
+                                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                                            <strong onclick="event.stopPropagation(); viewProfile('${userId}')" style="cursor:pointer;">${user.name} ${isUserIgnored ? '🔕' : ''}</strong>
+                                            ${unreadCount > 0 && !isUserIgnored ? 
+                                                `<span class="unread-badge-item">${unreadCount}</span>` : 
+                                                isUserIgnored ? 
+                                                '<span class="ignored-badge-item">🔕</span>' : 
+                                                '<span class="unread-badge-item" style="opacity:0.3;">0</span>'
+                                            }
+                                        </div>
+                                        <div style="color:#8d9aaa; font-size:12px;">${lastMsg ? lastMsg.text.substring(0, 20) + (lastMsg.text.length > 20 ? '…' : '') : 'Нет сообщений'}</div>
+                                    </div>
+                                </div>
+                            `;
+                        }
+                    });
+                }
+                html += '</div>';
+                sidebarContent.innerHTML = html;
+                
+            } else {
+                sidebarContent.innerHTML = `
+                    <div class="search-panel">
+                        <div class="search-box">
+                            <input type="text" id="search-input" placeholder="Введите ID друга..." autocomplete="off">
+                            <button id="search-btn">Найти</button>
+                        </div>
+                    </div>
+                    <div class="search-results" id="search-results"></div>
+                `;
+
+                const searchInput = document.getElementById('search-input');
+                const searchBtn = document.getElementById('search-btn');
+                const resultsDiv = document.getElementById('search-results');
+
+                function performSearch() {
+                    const query = searchInput.value.trim().toLowerCase();
+                    
+                    if (!query) {
+                        resultsDiv.innerHTML = '<div style="padding:20px; color:#8d9aaa;">Введите ID для поиска</div>';
+                        return;
+                    }
+
+                    const matches = users.filter(u => 
+                        u.id.toLowerCase().includes(query) && u.id !== currentUser.id
+                    );
+
+                    if (matches.length === 0) {
+                        resultsDiv.innerHTML = '<div style="padding:20px; color:#8d9aaa;">Пользователи не найдены</div>';
+                    } else {
+                        let html = '';
+                        matches.forEach(user => {
+                            const userIsFriend = isFriend(user.id);
+                            const userIsBlocked = isBlocked(user.id);
+                            const userIsIgnored = isIgnored(user.id);
+                            
+                            let statusText = '';
+                            if (userIsFriend) {
+                                statusText = '<span class="friend-status">✓ В друзьях</span>';
+                            } else if (userIsBlocked) {
+                                statusText = '<span class="friend-status" style="color:#ff6b6b;">🚫 Заблокирован</span>';
+                            } else if (userIsIgnored) {
+                                statusText = '<span class="ignored-status">🔕 Игнорируется</span>';
+                            }
+                            
+                            html += `
+                                <div class="friend-item" data-id="${user.id}">
+                                    <div class="friend-info" onclick="viewProfile('${user.id}')">
+                                        <div class="avatar">${renderAvatar(user)}</div>
+                                        <div>
+                                            <div><strong>${user.name}</strong> ${userIsIgnored ? '<span style="color:#8e9fad; font-size:11px;">(игнорируется)</span>' : ''}</div>
+                                            <div style="color:#8d9aaa; font-size:12px;">${user.id}</div>
+                                        </div>
+                                    </div>
+                                    ${!userIsFriend && !userIsBlocked && !userIsIgnored ? 
+                                        `<button class="add-friend-btn" onclick="addFriendFromSearch('${user.id}', event)">➕ Добавить в друзья</button>` : 
+                                        statusText
+                                    }
+                                </div>
+                            `;
+                        });
+                        resultsDiv.innerHTML = html;
+                    }
+                }
+
+                window.addFriendFromSearch = function(userId, event) {
+                    event.stopPropagation();
+                    if (addFriend(userId)) {
+                        performSearch();
+                        renderApp();
+                    }
+                };
+
+                if (searchBtn) {
+                    searchBtn.addEventListener('click', performSearch);
+                }
+                if (searchInput) {
+                    searchInput.addEventListener('keyup', (e) => {
+                        if (e.key === 'Enter') performSearch();
+                    });
+                }
+            }
+
+            document.getElementById('show-my-profile')?.addEventListener('click', () => {
+                selectedFriendId = null;
+                viewProfile(currentUser.id);
+            });
+
+            document.getElementById('logout-btn')?.addEventListener('click', () => {
+                currentUser = null;
+                selectedFriendId = null;
+                viewingProfileId = null;
+                activeTab = 'dialogs';
+                showStrangerPopup = false;
+                currentStrangerId = null;
+                showBlockedSection = true;
+                showProfileEdit = false;
+                renderApp();
+            });
+
+            if (selectedFriendId) {
+                renderMessages(selectedFriendId);
+                
+                const sendBtn = document.getElementById('send-message');
+                const msgInput = document.getElementById('message-input');
+                
+                if (sendBtn && msgInput && !msgInput.disabled) {
+                    const newSendBtn = sendBtn.cloneNode(true);
+                    const newMsgInput = msgInput.cloneNode(true);
+                    sendBtn.parentNode.replaceChild(newSendBtn, sendBtn);
+                    msgInput.parentNode.replaceChild(newMsgInput, msgInput);
+                    
+                    const sendMessage = () => {
+                        const text = newMsgInput.value.trim();
+                        if (!text) return;
+
+                        if (!messages[currentUser.id]) {
+                            messages[currentUser.id] = {};
+                        }
+                        if (!messages[currentUser.id][selectedFriendId]) {
+                            messages[currentUser.id][selectedFriendId] = [];
+                        }
+                        
+                        messages[currentUser.id][selectedFriendId].push({
+                            text: text,
+                            outgoing: true,
+                            timestamp: Date.now()
+                        });
+
+                        if (!isBlockedBy(selectedFriendId) && !isBlocked(selectedFriendId)) {
+                            if (!messages[selectedFriendId]) {
+                                messages[selectedFriendId] = {};
+                            }
+                            if (!messages[selectedFriendId][currentUser.id]) {
+                                messages[selectedFriendId][currentUser.id] = [];
+                            }
+                            
+                            messages[selectedFriendId][currentUser.id].push({
+                                text: text,
+                                outgoing: false,
+                                timestamp: Date.now()
+                            });
+
+                            const receiverIgnores = ignoredUsers[selectedFriendId]?.includes(currentUser.id) || false;
+                            if (!receiverIgnores) {
+                                if (!unreadMessages[selectedFriendId]) {
+                                    unreadMessages[selectedFriendId] = {};
+                                }
+                                if (!unreadMessages[selectedFriendId][currentUser.id]) {
+                                    unreadMessages[selectedFriendId][currentUser.id] = 0;
+                                }
+                                unreadMessages[selectedFriendId][currentUser.id]++;
+                            }
+                        }
+
+                        saveData();
+                        
+                        newMsgInput.value = '';
+                        inputState.messageInput = {
+                            value: '',
+                            selectionStart: 0,
+                            selectionEnd: 0,
+                            isFocused: true,
+                            lastUpdate: Date.now()
+                        };
+                        
+                        renderApp();
+
+                        const friend = users.find(u => u.id === selectedFriendId);
+                        showNotification(`Сообщение отправлено`, friend?.name || selectedFriendId);
+                    };
+
+                    newSendBtn.addEventListener('click', sendMessage);
+                    newMsgInput.addEventListener('keypress', (e) => {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            sendMessage();
+                        }
+                    });
+
+                    newMsgInput.addEventListener('input', () => {
+                        isTyping = true;
+                        if (typingTimer) clearTimeout(typingTimer);
+                        
+                        typingTimer = setTimeout(() => {
+                            isTyping = false;
+                        }, 2000);
+                        
+                        inputState.messageInput = {
+                            value: newMsgInput.value,
+                            selectionStart: newMsgInput.selectionStart,
+                            selectionEnd: newMsgInput.selectionEnd,
+                            isFocused: true,
+                            lastUpdate: Date.now()
+                        };
+                    });
+                }
+            }
+
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    activeTab = tab.dataset.tab;
+                    renderApp();
+                });
+            });
+        }
+
+        window.selectDialog = function(userId) {
+            selectedFriendId = userId;
+            markAsRead(userId);
+            renderApp();
+        };
+
+        // ========== РЕДАКТИРОВАНИЕ ПРОФИЛЯ ==========
+        function renderProfileEdit() {
+            const app = document.getElementById('app');
+            app.innerHTML = `
+                <div class="modal-overlay">
+                    <div class="modal-card">
+                        <h2>✨ Редактировать профиль</h2>
+                        <div class="avatar-upload">
+                            <div class="avatar-preview" id="avatar-preview">
+                                ${editAvatar ? 
+                                    `<img src="${editAvatar}" alt="avatar">` : 
+                                    `<div class="default-avatar">${editName.charAt(0).toUpperCase()}</div>`
+                                }
+                            </div>
+                            <input type="file" id="avatar-upload" class="file-input" accept="image/*">
+                            <button class="profile-btn" id="upload-avatar-btn">Загрузить фото</button>
+                        </div>
+                        <input type="text" id="edit-name" placeholder="Ваше имя" value="${editName.replace(/"/g, '&quot;')}">
+                        <input type="text" id="edit-id" placeholder="ID" value="${editId.replace(/"/g, '&quot;')}">
+                        <div style="font-size:12px; color:#a0b8cf; margin-bottom:8px;">ID может содержать буквы, цифры и символы . _ -</div>
+                        <textarea id="edit-bio" placeholder="О себе">${editBio.replace(/"/g, '&quot;')}</textarea>
+                        <div id="edit-error" class="error-message">${editIdError}</div>
+                        <button id="save-profile-btn">Сохранить изменения</button>
+                        <button id="cancel-edit-btn" class="danger">Отмена</button>
+                        <button id="delete-account-btn" class="danger">Удалить аккаунт</button>
+                    </div>
+                </div>
+            `;
+
+            const nameInput = document.getElementById('edit-name');
+            const idInput = document.getElementById('edit-id');
+            const bioInput = document.getElementById('edit-bio');
+            const errorDiv = document.getElementById('edit-error');
+            const avatarUpload = document.getElementById('avatar-upload');
+            const uploadBtn = document.getElementById('upload-avatar-btn');
+
+            nameInput.addEventListener('input', () => {
+                editName = nameInput.value;
+            });
+
+            idInput.addEventListener('input', () => {
+                editId = idInput.value;
+                if (editId && editId !== currentUser.id) {
+                    const existingUser = users.find(u => u.id === editId);
+                    if (existingUser) {
+                        editIdError = '❌ Этот ID уже занят';
+                        errorDiv.textContent = editIdError;
+                        errorDiv.style.color = '#ff6b6b';
+                    } else {
+                        editIdError = '';
+                        errorDiv.textContent = '';
+                    }
+                } else {
+                    editIdError = '';
+                    errorDiv.textContent = '';
+                }
+            });
+
+            bioInput.addEventListener('input', () => {
+                editBio = bioInput.value;
+            });
+
+            uploadBtn.addEventListener('click', () => {
+                avatarUpload.click();
+            });
+
+            avatarUpload.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    handleAvatarUpload(file, (result) => {
+                        editAvatar = result;
+                        document.getElementById('avatar-preview').innerHTML = `<img src="${result}" alt="avatar">`;
+                    });
+                }
+            });
+
+            document.getElementById('save-profile-btn').addEventListener('click', saveProfileChanges);
+            document.getElementById('cancel-edit-btn').addEventListener('click', closeProfileEdit);
+            document.getElementById('delete-account-btn').addEventListener('click', deleteAccount);
+        }
+
+        // ========== ПРОСМОТР ПРОФИЛЯ ПОЛЬЗОВАТЕЛЯ ==========
+        function renderUserProfile(userId) {
+            const user = users.find(u => u.id === userId);
+            if (!user) {
+                viewingProfileId = null;
+                renderApp();
+                return;
+            }
+
+            const isOwnProfile = currentUser.id === userId;
+            const isUserFriend = isFriend(userId);
+            const isUserBlocked = isBlocked(userId);
+            const isUserBlockedBy = isBlockedBy(userId);
+            const isUserIgnored = isIgnored(userId);
+
+            let relationBadge = '';
+            if (isOwnProfile) {
+                relationBadge = '<span class="profile-relation-badge badge-friend">Это вы</span>';
+            } else if (isUserBlockedBy) {
+                relationBadge = '<span class="profile-relation-badge badge-blocked-by">Заблокировал вас</span>';
+            } else if (isUserBlocked) {
+                relationBadge = '<span class="profile-relation-badge badge-blocked">Заблокирован</span>';
+            } else if (isUserFriend) {
+                relationBadge = '<span class="profile-relation-badge badge-friend">В друзьях</span>';
+            } else if (isUserIgnored) {
+                relationBadge = '<span class="profile-relation-badge badge-ignored">Игнорируется</span>';
+            }
+
+            const renderAvatar = (user) => {
+                if (user.avatar) {
+                    return `<img src="${user.avatar}" alt="avatar">`;
+                } else {
+                    return `<div class="default-avatar">${user.name.charAt(0).toUpperCase()}</div>`;
+                }
+            };
+
+            const app = document.getElementById('app');
+            app.innerHTML = `
+                <div class="sidebar">
+                    <div class="sidebar-header">
+                        <div class="current-user" id="show-my-profile">
+                            <div class="avatar">${renderAvatar(currentUser)}</div>
+                            <div>
+                                <div class="user-name">${currentUser.name}</div>
+                                <div class="user-id">${currentUser.id}</div>
+                            </div>
+                        </div>
+                        <div class="header-actions">
+                            <button class="icon-btn" id="logout-btn" title="Выйти">🚪</button>
+                        </div>
+                    </div>
+                    
+                    <div class="tabs">
+                        <button class="tab ${activeTab === 'dialogs' ? 'active' : ''}" data-tab="dialogs">Диалоги</button>
+                        <button class="tab ${activeTab === 'unread' ? 'active' : ''}" data-tab="unread">
+                            Непрочитанное
+                            ${getTotalUnreadCount() > 0 ? `<span class="unread-badge">${getTotalUnreadCount()}</span>` : ''}
+                        </button>
+                        <button class="tab ${activeTab === 'search' ? 'active' : ''}" data-tab="search">Поиск</button>
+                    </div>
+
+                    <div id="sidebar-content"></div>
+                </div>
+
+                <div class="chat-area">
+                    <div class="profile-view">
+                        <div class="profile-avatar" ${isOwnProfile ? 'onclick="openProfileEdit()"' : ''}>
+                            ${renderAvatar(user)}
+                        </div>
+                        <div class="profile-name" ${!isOwnProfile ? `onclick="viewProfile('${user.id}')"` : ''}>${user.name}</div>
+                        <div class="profile-id">${user.id}</div>
+                        ${relationBadge}
+                        <div class="profile-bio">${user.bio || 'Пользователь не указал информацию'}</div>
+                        <div class="profile-actions">
+                            ${!isOwnProfile ? `
+                                <button class="profile-btn" onclick="startChatWithUser('${user.id}')">💬 Написать сообщение</button>
+                                ${!isUserFriend && !isUserBlocked && !isUserBlockedBy ? `
+                                    <button class="profile-btn" onclick="addFriendFromProfile('${user.id}')">➕ Добавить в друзья</button>
+                                ` : ''}
+                                ${isUserFriend ? `
+                                    <button class="profile-btn danger" onclick="removeFriendFromProfile('${user.id}')">🚫 Убрать из друзей</button>
+                                ` : ''}
+                                ${!isUserBlocked && !isUserBlockedBy ? `
+                                    <button class="profile-btn ${isUserIgnored ? '' : 'danger'}" onclick="toggleIgnoreFromProfile('${user.id}')">
+                                        ${isUserIgnored ? '🔕 Убрать игнорирование' : '🔕 Игнорировать'}
+                                    </button>
+                                ` : ''}
+                                ${!isUserBlockedBy ? `
+                                    <button class="profile-btn danger" onclick="blockUserFromProfile('${user.id}')">
+                                        ${isUserBlocked ? '🚫 Разблокировать' : '🚫 Заблокировать'}
+                                    </button>
+                                ` : ''}
+                            ` : `
+                                <button class="profile-btn" onclick="openProfileEdit()">✏️ Редактировать профиль</button>
+                            `}
+                            <button class="profile-btn" onclick="closeProfileView()">← Назад</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('show-my-profile')?.addEventListener('click', () => {
+                viewProfile(currentUser.id);
+            });
+
+            document.getElementById('logout-btn')?.addEventListener('click', () => {
+                currentUser = null;
+                selectedFriendId = null;
+                viewingProfileId = null;
+                activeTab = 'dialogs';
+                showStrangerPopup = false;
+                currentStrangerId = null;
+                renderApp();
+            });
+
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    activeTab = tab.dataset.tab;
+                    viewingProfileId = null;
+                    renderApp();
+                });
+            });
+        }
+
+        // ========== ФУНКЦИИ ДЛЯ ДЕЙСТВИЙ ИЗ ПРОФИЛЯ ==========
+        window.startChatWithUser = function(userId) {
+            selectedFriendId = userId;
+            viewingProfileId = null;
+            renderApp();
+        };
+
+        window.addFriendFromProfile = function(userId) {
+            if (addFriend(userId)) {
+                renderUserProfile(userId);
+            }
+        };
+
+        window.removeFriendFromProfile = function(userId) {
+            removeFriend(userId);
+            renderUserProfile(userId);
+        };
+
+        window.toggleIgnoreFromProfile = function(userId) {
+            toggleIgnore(userId);
+            renderUserProfile(userId);
+        };
+
+        window.blockUserFromProfile = function(userId) {
+            if (isBlocked(userId)) {
+                unblockUser(userId);
+            } else {
+                blockUser(userId);
+            }
+            renderUserProfile(userId);
+        };
+
+        // ========== ФУНКЦИЯ РЕНДЕРИНГА ШАПКИ ЧАТА С КНОПКАМИ ==========
+        function renderChatHeader(friendId) {
+            const friend = users.find(u => u.id === friendId);
+            if (!friend) return '<div>Пользователь не найден</div>';
+            
+            const isUserBlocked = isBlocked(friendId);
+            const isCurrentUserBlocked = isBlockedBy(friendId);
+            const isUserIgnored = isIgnored(friendId);
+            const isUserFriend = isFriend(friendId);
+            
+            let badge = '';
+            if (isCurrentUserBlocked) {
+                badge = '<span class="blocked-badge">Заблокировал вас</span>';
+            } else if (isUserBlocked) {
+                badge = '<span class="blocked-badge">Заблокирован</span>';
+            } else if (isUserIgnored) {
+                badge = '<span class="ignored-badge">Игнорируется</span>';
+            }
+
+            const renderAvatar = (user) => {
+                if (user.avatar) {
+                    return `<img src="${user.avatar}" alt="avatar">`;
+                } else {
+                    return `<div class="default-avatar">${user.name.charAt(0).toUpperCase()}</div>`;
+                }
+            };
+            
+            return `
+                <div class="chat-header" onclick="viewProfile('${friendId}')">
+                    <div class="avatar">${renderAvatar(friend)}</div>
+                    <div class="chat-header-info">
+                        <h3>${friend.name}</h3>
+                        <p>${friend.id}</p>
+                    </div>
+                    ${badge}
+                    <div class="chat-header-actions" onclick="event.stopPropagation()">
+                        ${!isUserFriend && !isUserBlocked && !isCurrentUserBlocked ? `
+                            <button class="chat-action-btn add-friend" onclick="addFriendFromChat('${friendId}')" title="Добавить в друзья">➕ Добавить</button>
+                        ` : ''}
+                        ${isUserFriend ? `
+                            <button class="chat-action-btn danger" onclick="removeFriendFromChat('${friendId}')" title="Убрать из друзей">🚫 Убрать</button>
+                        ` : ''}
+                        ${!isUserBlocked && !isCurrentUserBlocked ? `
+                            <button class="chat-action-btn ${isUserIgnored ? 'ignore' : ''}" onclick="toggleIgnoreFromChat('${friendId}')" title="${isUserIgnored ? 'Убрать из игнорируемых' : 'Добавить в игнорируемые'}">
+                                ${isUserIgnored ? '🔕 Убрать игнор' : '🔕 Игнорировать'}
+                            </button>
+                        ` : ''}
+                        ${!isCurrentUserBlocked ? `
+                            <button class="chat-action-btn danger" onclick="blockUserFromChat('${friendId}')" title="Заблокировать пользователя">🚫 Блок</button>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        // ========== ФУНКЦИЯ РЕНДЕРИНГА ПОЛЯ ВВОДА ==========
+        function renderMessageInput(friendId) {
+            const isUserBlocked = isBlocked(friendId);
+            const isCurrentUserBlocked = isBlockedBy(friendId);
+            
+            if (isCurrentUserBlocked) {
+                return `
+                    <div class="message-input-area">
+                        <input type="text" placeholder="Вас заблокировал этот пользователь" disabled>
+                        <button class="send-btn" disabled>➤</button>
+                    </div>
+                `;
+            } else if (isUserBlocked) {
+                return `
+                    <div class="message-input-area">
+                        <input type="text" placeholder="Вы заблокировали этого пользователя" disabled>
+                        <button class="send-btn" disabled>➤</button>
+                    </div>
+                `;
+            } else {
+                return `
+                    <div class="message-input-area">
+                        <input type="text" id="message-input" placeholder="Написать сообщение..." autocomplete="off">
+                        <button class="send-btn" id="send-message">➤</button>
+                    </div>
+                `;
+            }
+        }
+
+        // ========== ФУНКЦИЯ РЕНДЕРИНГА ПОПАПА НЕЗНАКОМЦА ==========
+        function renderStrangerPopup() {
+            if (!showStrangerPopup || !currentStrangerId) return '';
+            
+            const stranger = users.find(u => u.id === currentStrangerId);
+            if (!stranger) return '';
+
+            const renderAvatar = (user) => {
+                if (user.avatar) {
+                    return `<img src="${user.avatar}" alt="avatar">`;
+                } else {
+                    return `<div class="default-avatar">${user.name.charAt(0).toUpperCase()}</div>`;
+                }
+            };
+            
+            return `
+                <div class="stranger-popup ${strangerPopupMinimized ? 'minimized' : ''}">
+                    <div class="popup-header" onclick="toggleStrangerPopup()">
+                        <h3>${strangerPopupMinimized ? `👤 ${stranger.name}` : 'Незнакомец'}</h3>
+                        <button onclick="event.stopPropagation(); toggleStrangerPopup()">
+                            ${strangerPopupMinimized ? '▲' : '▼'}
+                        </button>
+                    </div>
+                    ${!strangerPopupMinimized ? `
+                    <div class="popup-content">
+                        <div class="stranger-info">
+                            <div class="avatar">${renderAvatar(stranger)}</div>
+                            <div class="stranger-details">
+                                <h4>${stranger.name}</h4>
+                                <p>${stranger.id}</p>
+                                <p style="font-size:11px; margin-top:5px;">Этот пользователь не в вашем списке друзей</p>
+                            </div>
+                        </div>
+                        <div class="stranger-actions">
+                            <button class="add-friend-action" onclick="addFriendFromPopup('${stranger.id}')">➕ Добавить в друзья</button>
+                            <button class="block-action" onclick="blockUserFromPopup('${stranger.id}')">🚫 Заблокировать</button>
+                            <button class="ignore-action" onclick="ignoreUserFromPopup('${stranger.id}')">🔕 Игнорировать (без счета)</button>
+                        </div>
+                    </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        // ========== ФУНКЦИИ ДЛЯ СООБЩЕНИЙ ==========
+        function renderMessages(friendId) {
+            const container = document.getElementById('messages-container');
+            if (!container) return;
+            
+            const chat = messages[currentUser.id]?.[friendId] || [];
+            
+            let html = '';
+            
+            if (chat.length === 0) {
+                html = '<div style="color: gray; text-align:center; margin-top:30px;">Нет сообщений. Напишите первое!</div>';
+            } else {
+                chat.forEach(msg => {
+                    const time = new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                    html += `
+                        <div class="message ${msg.outgoing ? 'outgoing' : 'incoming'}">
+                            <div class="bubble">${msg.text}</div>
+                            <div class="message-time">${time}</div>
+                        </div>
+                    `;
+                });
+            }
+            
+            container.innerHTML = html;
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // ========== ГЛОБАЛЬНЫЕ ФУНКЦИИ ==========
+        window.toggleStrangerPopup = function() {
+            strangerPopupMinimized = !strangerPopupMinimized;
+            renderApp();
+        };
+
+        window.addFriendFromPopup = function(userId) {
+            if (addFriend(userId)) {
+                showStrangerPopup = false;
+                currentStrangerId = null;
+                renderApp();
+            }
+        };
+
+        window.addFriendFromChat = function(userId) {
+            if (addFriend(userId)) {
+                renderApp();
+            }
+        };
+
+        window.blockUserFromPopup = function(userId) {
+            blockUser(userId);
+            renderApp();
+        };
+
+        window.ignoreUserFromPopup = function(userId) {
+            toggleIgnore(userId);
+            renderApp();
+        };
+
+        window.unblockUserFromSidebar = function(userId) {
+            unblockUser(userId);
+        };
+
+        window.removeFriendFromChat = function(userId) {
+            removeFriend(userId);
+            renderApp();
+        };
+
+        window.toggleIgnoreFromChat = function(userId) {
+            toggleIgnore(userId);
+        };
+
+        window.blockUserFromChat = function(userId) {
+            blockUser(userId);
+        };
+
+        window.openProfileEdit = openProfileEdit;
+        window.closeProfileView = closeProfileView;
+        window.viewProfile = viewProfile;
+
+        // ========== ПОЛЛИНГ ==========
+        function startPolling() {
+            if (window.pollingInterval) {
+                clearInterval(window.pollingInterval);
+            }
+            
+            window.pollingInterval = setInterval(() => {
+                if (!currentUser || showProfileEdit || viewingProfileId) return;
+                
+                if (isTyping) {
+                    return;
+                }
+                
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    try {
+                        const data = JSON.parse(saved);
+                        
+                        if (shouldRender(data)) {
+                            if (data.users) {
+                                users = data.users;
+                            }
+                            if (data.friends) {
+                                friends = data.friends;
+                            }
+                            if (data.unreadMessages) {
+                                unreadMessages = data.unreadMessages;
+                            }
+                            if (data.messages) {
+                                messages = data.messages;
+                            }
+                            if (data.blockedUsers) {
+                                blockedUsers = data.blockedUsers;
+                            }
+                            if (data.ignoredUsers) {
+                                ignoredUsers = data.ignoredUsers;
+                            }
+                            
+                            renderApp();
+                        }
+                    } catch (e) {
+                        console.error('Polling error:', e);
+                    }
+                }
+            }, 1000);
+        }
+
+        // ========== ИНИЦИАЛИЗАЦИЯ ПОСЛЕ ЗАГРУЗКИ ==========
+        if (Notification.permission === 'default') {
+            Notification.requestPermission();
+        }
+
+        startPolling();
+        renderApp();
+    })();
+</script>
+</body>
+</html>
